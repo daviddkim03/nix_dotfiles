@@ -50,7 +50,11 @@
     # below is listed — otherwise "zap" uninstalls (and wipes data for)
     # anything not declared here.
     onActivation.cleanup = "zap";
-    onActivation.autoUpdate = true;
+    # Off on purpose: an auto-update makes brew re-launch itself with a
+    # stripped PATH (nix-homebrew's wrapper then overwrites HOMEBREW_PATH), so
+    # brew bundle can't find mas or code and the rebuild stops before
+    # home-manager. Run `brew update` by hand to see newer formulae.
+    onActivation.autoUpdate = false;
     onActivation.extraFlags = [ "--force" ];
 
     # Third-party taps. Cleanup untaps any tap not listed here.
