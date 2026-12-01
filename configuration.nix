@@ -62,7 +62,6 @@
     # NOTE: jq, starship, and the git binary are provided by nix (see home.nix),
     # so they're intentionally NOT listed here - avoid re-adding (double copies).
     brews = [
-      "cask"
       "cmake"
       "cmatrix"
       "cocoapods"
@@ -103,33 +102,24 @@
       "xcodegen"
       "xcodes"
     ];
+    # Casks for every Mac. Laptop-only ones live in hosts/mac.nix.
     casks = [
       "android-commandlinetools"
-      "bitwarden"
       "brave-browser"
-      "calibre"
       # claude-code is intentionally NOT a cask - installed natively at
       # ~/.local/bin/claude (self-updating). The cask's `zap` deletes the native
       # install + ~/.claude config, so re-adding it here is a data-loss trap.
       "codex"
       "codexbar"
-      "discord"
-      "firefox"
       "flameshot"
-      "flutter"
       "font-hack-nerd-font"
       "gcloud-cli"
       "google-chrome"
-      "iterm2"
       "jordanbaird-ice"
       "maccy"
-      "ngrok"
       "raycast"
-      "rectangle"
-      "shotcut"
       "utm"
       "visual-studio-code"
-      "vlc"
       "wezterm"
       "zoom"
     ];

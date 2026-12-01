@@ -14,20 +14,27 @@
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
  };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, nix-homebrew, home-manager }: {
-    darwinConfigurations."mac" = nix-darwin.lib.darwinSystem {
-      modules = [
-        ./configuration.nix
-        nix-homebrew.darwinModules.nix-homebrew
-        home-manager.darwinModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          # Move pre-existing dotfiles aside instead of aborting activation.
-          home-manager.backupFileExtension = "hm-backup";
-          home-manager.users.br0k3r = import ./home.nix;
-        }
-      ];
+  outputs = inputs@{ self, nix-darwin, nixpkgs, nix-homebrew, home-manager }:
+    let
+      # Every Mac gets the shared config; hostModule adds that machine's extras.
+      mkDarwin = hostModule: nix-darwin.lib.darwinSystem {
+        modules = [
+          ./configuration.nix
+          hostModule
+          nix-homebrew.darwinModules.nix-homebrew
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            # Move pre-existing dotfiles aside instead of aborting activation.
+            home-manager.backupFileExtension = "hm-backup";
+            home-manager.users.br0k3r = import ./home.nix;
+          }
+        ];
+      };
+    in
+    {
+      darwinConfigurations."mac" = mkDarwin ./hosts/mac.nix;   # MacBook Pro (this laptop)
+      darwinConfigurations."mini" = mkDarwin ./hosts/mini.nix; # Mac mini dev box
     };
-  };
 }
