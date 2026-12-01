@@ -131,6 +131,19 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".codex/AGENTS.md".source = 
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
-  home.file.".config/opencode/AGENTS.md".source = 
+  home.file.".config/opencode/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
+  # Imported by CLAUDE.md (AGENTS.md) via @~/.claude/ui-defaults.md.
+  home.file.".claude/ui-defaults.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/ui-defaults.md";
+  # Personal Claude skills, linked one by one: ~/.claude/skills/synced is
+  # managed by Claude itself and stays out of the repo.
+  home.file.".claude/skills/landing-page".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/landing-page";
+  home.file.".claude/skills/logo".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/logo";
+  home.file.".claude/skills/remake".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/remake";
+  home.file.".claude/skills/spec".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/spec";
 }
