@@ -87,7 +87,6 @@
       "livekit"
       "lld"
       "makensis"
-      "mas"   # installs the masApps below
       "meta/fb/idb-companion"
       "mobile-dev-inc/tap/maestro"
       "mosh"  # roaming ssh between the laptop and the mini
@@ -137,13 +136,10 @@
       "zoom"
     ];
 
-    # Mac App Store apps. Sign in to the App Store before the first rebuild.
-    # Removing an entry does NOT uninstall the app (Homebrew Bundle limitation).
-    masApps = {
-      "KakaoTalk" = 869223134;
-      "Microsoft Excel" = 462058435;
-      "Xcode" = 497799835;
-    };
+    # No masApps on purpose: once any App Store app is listed, cleanup
+    # uninstalls every App Store app that isn't (it removed GarageBand, iMovie
+    # and the iWork apps from the mini). Install App Store apps by hand:
+    # KakaoTalk, Microsoft Excel, Xcode.
 
     # VS Code extensions. With cleanup on, an extension installed later that
     # isn't listed here gets uninstalled on the next rebuild.
