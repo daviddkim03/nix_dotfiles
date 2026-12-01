@@ -3,10 +3,15 @@
 { ... }:
 
 {
-  # Still installed here but no longer used. Declared only for this machine so
-  # `cleanup = "zap"` doesn't uninstall them (and wipe their data) on the next
-  # rebuild, while keeping them off the mini. Delete an entry to drop the app.
   homebrew.casks = [
+    # Still used here, but Homebrew disabled the cask on 2026-09-01 (it fails
+    # Gatekeeper), so a new Mac can't install it. Listed so `cleanup = "zap"`
+    # keeps this copy and its settings.
+    "flameshot"
+
+    # Still installed here but no longer used. Declared only for this machine so
+    # `cleanup = "zap"` doesn't uninstall them (and wipe their data) on the next
+    # rebuild, while keeping them off the mini. Delete an entry to drop the app.
     "bitwarden"
     "calibre"
     "discord"

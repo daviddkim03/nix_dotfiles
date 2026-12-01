@@ -70,6 +70,7 @@
       "cocoapods"
       "colima"
       "commitizen"
+      "coreutils"  # gls, which the ls alias in home.nix runs
       "docker"
       "docker-compose"
       "eza"
@@ -118,7 +119,6 @@
       # install + ~/.claude config, so re-adding it here is a data-loss trap.
       "codex"
       "codexbar"
-      "flameshot"
       "font-hack-nerd-font"
       "gcloud-cli"
       "google-chrome"
