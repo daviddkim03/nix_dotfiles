@@ -24,7 +24,11 @@
   ];
 
   home-manager.users.br0k3r = {
-    # Attach to the tmux session on the Linux devbox (user comes from ~/.ssh/config).
-    programs.zsh.shellAliases.devbox = ''ssh -t devbox "tmux new -A -s main"'';
+    programs.zsh.shellAliases = {
+      # Attach to the tmux session on the Linux devbox (user comes from ~/.ssh/config).
+      devbox = ''ssh -t devbox "tmux new -A -s main"'';
+      # Same for the Mac mini, over mosh so the session survives sleep and Wi-Fi changes.
+      mini = "mosh mini -- tmux new -A -s main";
+    };
   };
 }
