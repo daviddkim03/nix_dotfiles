@@ -59,13 +59,6 @@ config.keys = {
     action = wezterm.action.CloseCurrentPane { confirm = true },
   },
 
-  -- CMD SHIFT N: open a new window
-  {
-    key = 'N',
-    mods = 'CMD|SHIFT',
-    action = wezterm.action.SpawnTab 'CurrentPaneDomain',
-  },
-
   -- Cmd+Arrows: move focus between panes
   { key = 'LeftArrow',  mods = 'CMD', action = wezterm.action.ActivatePaneDirection 'Left' },
   { key = 'RightArrow', mods = 'CMD', action = wezterm.action.ActivatePaneDirection 'Right' },
@@ -113,9 +106,13 @@ config.keys = {
 -- Tab titles: show the current folder name instead of just "zsh"
 --------------------------------------------------------------------
 -- Bare shell names get replaced by the working directory. Claude Code
--- sets its own "✳ Claude Code" title, which hides which project the tab
--- is in — keep its status glyph but swap the name for the folder too.
--- Anything else a program sets (nvim, …) is kept as-is.
+-- retitles its tab constantly: "✳ Claude Code" at launch, then a live
+-- task summary like "✳ Fix network request error" (busy) or a bare
+-- summary like "fire" (idle), which hides which project the tab is in.
+-- Title text is unreliable, so Claude panes are detected by their
+-- foreground process, with title checks only as a fallback. The folder
+-- name replaces the summary; a leading status glyph is kept.
+-- Anything else a program sets (nvim, ...) is kept as-is.
 local SHELL_TITLES = { zsh = true, bash = true, ['-zsh'] = true, fish = true, [''] = true }
 
 local function cwd_basename(pane)
@@ -133,17 +130,29 @@ local function cwd_basename(pane)
   return path:match('[^/]+$')                          -- last path component
 end
 
+local function is_claude_pane(pane, title)
+  local proc = (pane.foreground_process_name or ''):match('[^/]+$')
+  return proc == 'claude'
+    or title:find('Claude Code', 1, true) ~= nil
+    or title:find('✳', 1, true) == 1
+end
+
 wezterm.on('format-tab-title', function(tab)
   local pane = tab.active_pane
   local title = pane.title
 
   if SHELL_TITLES[title] then
     title = cwd_basename(pane) or title
-  else
-    -- "✳ Claude Code" -> "✳ academyCRM" (glyph still reflects live status)
-    local prefix = title:match('^(.-)Claude Code')
-    if prefix then
-      title = prefix .. (cwd_basename(pane) or 'Claude Code')
+  elseif is_claude_pane(pane, title) then
+    -- "✳ Fix network request error" -> "✳ academyCRM", "fire" -> "academyCRM"
+    local folder = cwd_basename(pane)
+    if folder then
+      local glyph = title:match('^(%S+)')
+      if glyph and glyph:byte(1) >= 0xC0 then -- non-ASCII lead byte = status glyph
+        title = glyph .. ' ' .. folder
+      else
+        title = folder
+      end
     end
   end
 

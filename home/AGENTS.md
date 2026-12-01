@@ -12,4 +12,20 @@
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness.
   If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 
+## Git workflow
+- Before every new request (not just the first one in a session), run git fetch and check whether origin/main has new commits.
+  - If it does, pull them (on a worktree branch, rebase onto origin/main instead) and tell me in one or two lines what changed (git log --oneline).
+  - If there are local uncommitted changes that would conflict, stop and tell me instead of pulling.
+- Commit after every working step.
+- When done and tests pass: git fetch, rebase onto origin/main, rerun tests, then push to main.
+- After pushing, if the project's CLAUDE.md has a deploy command, run it without asking, then check the live site.
 
+## Testing and tokens
+- While iterating, run only the relevant test file and show only failures. Run the full suite once at the end.
+
+## Dev servers
+- Use the port range in the project's CLAUDE.md. Print the URL as http://localhost:<port>.
+
+## UI
+Follow the UI defaults for any frontend or UI work, in every project, unless the project's own CLAUDE.md says otherwise:
+@~/.claude/ui-defaults.md

@@ -50,6 +50,14 @@
     onActivation.autoUpdate = true;
     onActivation.extraFlags = [ "--force" ];
 
+    # Third-party taps. Cleanup untaps any tap not listed here.
+    taps = [
+      "facebook/fb"
+      "mobile-dev-inc/tap"
+      "steipete/tap"
+      "supabase/tap"
+    ];
+
     # Top-level formulae (`brew leaves`). Dependencies are kept automatically.
     # NOTE: jq, starship, and the git binary are provided by nix (see home.nix),
     # so they're intentionally NOT listed here - avoid re-adding (double copies).
@@ -63,23 +71,32 @@
       "docker"
       "docker-compose"
       "eza"
+      "facebook/fb/idb-companion"
       "ffmpeg"
       "gh"
+      "ghostscript"
       "git"
       "herdr"
+      "htop"
+      "livekit"
       "lld"
       "makensis"
+      "mobile-dev-inc/tap/maestro"
       "nvm"
       "openjdk@17"
       "openjdk@21"
       "pkgconf"
       "pnpm"
+      "postgresql@16"
       "qt"
       "railway"
       "rustup"
+      "stockfish"
+      "supabase/tap/supabase"
       "swiftformat"
       "swiftlint"
       "tailscale"
+      "uv"
       "vite"
       "watchman"
       "wget"
@@ -87,6 +104,7 @@
       "xcodes"
     ];
     casks = [
+      "android-commandlinetools"
       "bitwarden"
       "brave-browser"
       "calibre"
@@ -94,6 +112,7 @@
       # ~/.local/bin/claude (self-updating). The cask's `zap` deletes the native
       # install + ~/.claude config, so re-adding it here is a data-loss trap.
       "codex"
+      "codexbar"
       "discord"
       "firefox"
       "flameshot"

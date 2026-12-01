@@ -14,6 +14,7 @@ in
     fd        # fast find
     fzf       # fuzzy finder
     jq        # json on the command line
+    git-lfs   # binary for the LFS filters declared in programs.git
     lazygit
     neovim
     # the font everything renders in
@@ -74,6 +75,21 @@ in
     settings.user = {
       name = "daviddkim03";
       email = "daviddkim03@gmail.com";
+    };
+    # Authenticate GitHub over HTTPS through the gh CLI's stored token instead
+    # of Homebrew git's osxkeychain helper, whose keychain approval breaks
+    # (password prompt on every push) each time brew upgrades git. The empty
+    # first entry resets helpers inherited from the system gitconfig.
+    settings.credential.helper = [ "" "!gh auth git-credential" ];
+    # LFS filters must be declared here: this config is a read-only /nix/store
+    # symlink, so GitHub Desktop's `git lfs install` (run on every launch)
+    # can't write them itself and errors with "could not lock config file".
+    # `package = null` keeps the values in the bare `git-lfs ...` form that
+    # `git lfs install` checks for - home-manager's default absolute store
+    # path fails that check too. The binary comes from home.packages instead.
+    lfs = {
+      enable = true;
+      package = null;
     };
   };
 
