@@ -28,7 +28,10 @@
     dock.autohide = true;
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
+    finder.AppleShowAllFiles = true;       # show hidden files
+    finder.ShowPathbar = true;             # path bar at the bottom of windows
     trackpad.Clicking = true;              # tap to click
+    screencapture.type = "jpg";
   };
 
   nix-homebrew = {
@@ -52,15 +55,15 @@
 
     # Third-party taps. Cleanup untaps any tap not listed here.
     taps = [
-      "facebook/fb"
+      "meta/fb"  # renamed from facebook/fb upstream
       "mobile-dev-inc/tap"
       "steipete/tap"
       "supabase/tap"
     ];
 
     # Top-level formulae (`brew leaves`). Dependencies are kept automatically.
-    # NOTE: jq, starship, and the git binary are provided by nix (see home.nix),
-    # so they're intentionally NOT listed here - avoid re-adding (double copies).
+    # NOTE: jq and starship are provided by nix (see home.nix), so they're
+    # intentionally NOT listed here - avoid re-adding (double copies).
     brews = [
       "cmake"
       "cmatrix"
@@ -70,7 +73,6 @@
       "docker"
       "docker-compose"
       "eza"
-      "facebook/fb/idb-companion"
       "ffmpeg"
       "gh"
       "ghostscript"
@@ -80,7 +82,10 @@
       "livekit"
       "lld"
       "makensis"
+      "mas"   # installs the masApps below
+      "meta/fb/idb-companion"
       "mobile-dev-inc/tap/maestro"
+      "mosh"  # roaming ssh between the laptop and the mini
       "nvm"
       "openjdk@17"
       "openjdk@21"
@@ -95,6 +100,7 @@
       "swiftformat"
       "swiftlint"
       "tailscale"
+      "tmux"
       "uv"
       "vite"
       "watchman"
@@ -106,6 +112,7 @@
     casks = [
       "android-commandlinetools"
       "brave-browser"
+      "claude"  # desktop app; unlike claude-code, its zap only touches ~/Library
       # claude-code is intentionally NOT a cask - installed natively at
       # ~/.local/bin/claude (self-updating). The cask's `zap` deletes the native
       # install + ~/.claude config, so re-adding it here is a data-loss trap.
@@ -117,11 +124,35 @@
       "google-chrome"
       "jordanbaird-ice"
       "maccy"
+      "parsec"
       "raycast"
+      "scroll-reverser"
       "utm"
       "visual-studio-code"
       "wezterm"
       "zoom"
+    ];
+
+    # Mac App Store apps. Sign in to the App Store before the first rebuild.
+    # Removing an entry does NOT uninstall the app (Homebrew Bundle limitation).
+    masApps = {
+      "KakaoTalk" = 869223134;
+      "Microsoft Excel" = 462058435;
+      "Xcode" = 497799835;
+    };
+
+    # VS Code extensions. With cleanup on, an extension installed later that
+    # isn't listed here gets uninstalled on the next rebuild.
+    vscode = [
+      "anthropic.claude-code"
+      "catppuccin.catppuccin-vsc"
+      "ms-vscode-remote.remote-containers"
+      "ms-vscode-remote.remote-ssh"
+      "ms-vscode-remote.remote-ssh-edit"
+      "ms-vscode-remote.remote-wsl"
+      "ms-vscode-remote.vscode-remote-extensionpack"
+      "ms-vscode.remote-explorer"
+      "ms-vscode.remote-server"
     ];
   };
 }

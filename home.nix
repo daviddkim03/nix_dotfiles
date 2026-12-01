@@ -36,6 +36,9 @@ in
     "$HOME/.grok/bin"      # grok cli (nigrok alias needs it)
     "$HOME/.opencode/bin"  # opencode cli
     "$HOME/.local/bin"     # user bins: uv's python3.11, etc.
+    # rustup's cargo, rustc and rust-analyzer. rustup-init used to add this
+    # through ~/.zshenv, which home-manager now owns.
+    "$HOME/.cargo/bin"
   ];
 
   programs.zsh = {
@@ -91,6 +94,8 @@ in
       enable = true;
       package = null;
     };
+    # Global gitignore (~/.config/git/ignore): Claude Code's per-machine settings.
+    ignores = [ "**/.claude/settings.local.json" ];
   };
 
   programs.starship = {
