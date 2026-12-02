@@ -68,6 +68,8 @@
     # Top-level formulae (`brew leaves`). Dependencies are kept automatically.
     # NOTE: jq and starship are provided by nix (see home.nix), so they're
     # intentionally NOT listed here - avoid re-adding (double copies).
+    # NOTE: tailscale is per host (hosts/*.nix): the mini runs this formula, the
+    # laptop the app. Don't add it here - two Tailscales on one Mac conflict.
     brews = [
       "cmake"
       "cmatrix"
@@ -103,7 +105,6 @@
       "supabase/tap/supabase"
       "swiftformat"
       "swiftlint"
-      "tailscale"
       "tmux"
       "uv"
       "vite"

@@ -13,4 +13,11 @@
 
   # Remote Login (sshd), so `ssh mini` and `mosh mini` work from the laptop.
   services.openssh.enable = true;
+
+  # Tailscale as the open-source tailscaled (Homebrew formula), not the app:
+  # only tailscaled runs before login, so the mini rejoins the tailnet on its
+  # own after a reboot. It runs as a root service (`sudo brew services start
+  # tailscale`). Rebuilds never upgrade brews, so update it by hand:
+  #   brew upgrade tailscale && sudo brew services restart tailscale
+  homebrew.brews = [ "tailscale" ];
 }

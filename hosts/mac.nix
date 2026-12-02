@@ -4,6 +4,11 @@
 
 {
   homebrew.casks = [
+    # Tailscale's Standalone app: it updates itself, and unlike the Homebrew
+    # formula it can use exit nodes. The mini keeps the formula (see
+    # hosts/mini.nix). Never install both on one Mac: they fight over routes/DNS.
+    "tailscale-app"
+
     # Still used here, but Homebrew disabled the cask on 2026-09-01 (it fails
     # Gatekeeper), so a new Mac can't install it. Listed so `cleanup = "zap"`
     # keeps this copy and its settings.
