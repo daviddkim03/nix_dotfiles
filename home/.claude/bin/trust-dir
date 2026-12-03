@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Mark folders under ~/code as trusted in Claude Code, so no session there
+waits at the "Do you trust the files in this folder?" prompt.
+
+  trust-dir [path ...]   trust each path's git repo root (default: .)
+  trust-dir --all        trust ~/code and every git repo under it
+
+Claude Code keeps trust per git repo root, in ~/.claude.json, so trusting
+~/code does not cover the repos inside it. Paths outside ~/code are refused.
+"""
+import json, os, subprocess, sys, tempfile
+
+HOME = os.path.expanduser("~")
+CODE = os.path.realpath(os.path.join(HOME, "code"))
+CFG = os.path.join(HOME, ".claude.json")
+SKIP = {".git", "node_modules", ".claude", ".next", "dist", "build", "target", ".venv"}
+
+
+def inside_code(p):
+    return p == CODE or p.startswith(CODE + os.sep)
+
+
+def repo_root(p):
+    r = subprocess.run(["git", "-C", p, "rev-parse", "--show-toplevel"],
+                       capture_output=True, text=True)
+    return os.path.realpath(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else p
+
+
+def all_repos():
+    found = {CODE}
+    for d, subs, files in os.walk(CODE):
+        if ".git" in subs or ".git" in files:
+            found.add(d)
+        subs[:] = [s for s in subs if s not in SKIP]
+    return found
+
+
+paths = set()
+for a in sys.argv[1:] or ["."]:
+    if a == "--all":
+        paths |= all_repos()
+        continue
+    p = repo_root(os.path.realpath(os.path.expanduser(a)))
+    if not inside_code(p):
+        sys.exit(f"trust-dir: {p} is outside {CODE}, not trusting it")
+    paths.add(p)
+
+with open(CFG) as f:
+    cfg = json.load(f)
+projects = cfg.setdefault("projects", {})
+changed = [p for p in sorted(paths) if projects.get(p, {}).get("hasTrustDialogAccepted") is not True]
+if not changed:
+    sys.exit(0)
+for p in changed:
+    projects.setdefault(p, {})["hasTrustDialogAccepted"] = True
+# Write a copy and swap it in, so Claude never reads a half-written file.
+fd, tmp = tempfile.mkstemp(dir=HOME, prefix=".claude.json.")
+with os.fdopen(fd, "w") as f:
+    json.dump(cfg, f, indent=2)
+os.chmod(tmp, 0o600)
+os.replace(tmp, CFG)
+for p in changed:
+    print("trusted", p, flush=True)

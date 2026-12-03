@@ -10,9 +10,9 @@ Keep every detail I said. Never add features, requirements or opinions I didn't 
 1. Clean up my voice note using clean.md in this folder.
 2. Pick the project. If I name it, use ~/code/<name> if it exists, otherwise create it there. If I don't, match an existing repo in ~/code or ask.
    - Existing project: read its CLAUDE.md and the relevant code first.
-   - New project: mkdir ~/code/<project>, git init, write CLAUDE.md (with its port range), make a first commit, `gh repo create <project> --private --source . --push`.
+   - New project: mkdir ~/code/<project>, git init, write CLAUDE.md (with its port range), make a first commit, run `~/.claude/bin/trust-dir ~/code/<project>` so sessions there skip the folder trust prompt, `gh repo create <project> --private --source . --push`.
 3. Write ~/code/<project>/docs/<slug>.md with: Goal, Context (files and patterns to follow), Scope and out of scope, Verify (exact commands), Done when. If I attached images, describe what matters in them.
 4. Ask at most 3 questions, only for things that would change the build. Then show me the full spec. Apply my changes and show it again. Do not start building until I say "go".
 5. When I say "go", start a new Claude session in its own tmux window and worktree:
-   `tmux new-window -n <slug> -c ~/code/<project> "claude -w <slug> --model sonnet --permission-mode acceptEdits 'Read ~/code/<project>/docs/<slug>.md, copy it into docs/ here, and implement it. Follow CLAUDE.md. Run the Verify commands. Open a draft PR when done.'"`
+   `tmux new-window -n <slug> -c ~/code/<project> "~/.claude/bin/trust-dir ~/code/<project>; claude -w <slug> --model sonnet --permission-mode acceptEdits 'Read ~/code/<project>/docs/<slug>.md, copy it into docs/ here, and implement it. Follow CLAUDE.md. Run the Verify commands. Open a draft PR when done.'"`
 6. Tell me the project and slug, that it's running in tmux window <slug>, and to /clear before my next idea.

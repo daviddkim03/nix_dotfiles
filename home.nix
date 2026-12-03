@@ -53,6 +53,13 @@ in
       ''
         bindkey '^f' autosuggest-accept
 
+        # Trust this folder's repo before Claude starts, so it doesn't stop
+        # at the trust prompt (trust-dir only ever trusts inside ~/code).
+        claude() {
+          [[ "$PWD" == "$HOME/code" || "$PWD" == "$HOME/code/"* ]] && ~/.claude/bin/trust-dir . >/dev/null 2>&1
+          command claude "$@"
+        }
+
         # nvm (installed via Homebrew) — node version manager + its completion
         export NVM_DIR="$HOME/.nvm"
         [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
@@ -146,4 +153,21 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/remake";
   home.file.".claude/skills/spec".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/skills/spec";
+
+  # Every git repo under ~/code trusted in Claude Code, checked each minute,
+  # so sessions started from the phone (Remote Control, the spec skill) never
+  # wait at the trust prompt where nobody can answer it. Trust is per repo
+  # root, so trusting ~/code alone doesn't cover the repos inside it.
+  home.file.".claude/bin/trust-dir".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/bin/trust-dir";
+  launchd.agents.claude-trust = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${pkgs.python3}/bin/python3" "${dotfiles}/home/.claude/bin/trust-dir" "--all" ];
+      RunAtLoad = true;
+      StartInterval = 60;
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/claude-trust.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/claude-trust.log";
+    };
+  };
 }
