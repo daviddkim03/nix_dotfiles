@@ -32,6 +32,8 @@
     programs.zsh.shellAliases = {
       # Attach to the tmux session on the Linux devbox (user comes from ~/.ssh/config).
       devbox = ''ssh -t devbox "tmux new -A -s main"'';
+      # Same for yca (host and user come from ~/.ssh/config).
+      yca = ''ssh -t yca "tmux new -A -s main"'';
       # Same for the Mac mini, over mosh so the session survives sleep and Wi-Fi changes.
       mini = "mosh mini -- tmux new -A -s main";
     };
