@@ -22,8 +22,7 @@
   homebrew.brews = [ "tailscale" ];
 
   # The Remote Control intake session, started at login so the Claude app can
-  # reach it after a reboot. Same as typing:
-  #   tmux new -d -s intake -c ~/code "claude --remote-control prompt"
+  # reach it after a reboot. Look at it with `tmux -L intake attach`.
   # Login agents only run once someone is logged in, so this relies on
   # automatic login, set outside nix because it needs the password:
   #   sudo sysadminctl -autologin set -userName br0k3r -password -
@@ -34,18 +33,21 @@
       intake = pkgs.writeShellApplication {
         name = "claude-intake";
         text = ''
-          # Homebrew's tmux: `mini` attaches with it, and a tmux client and
-          # server must be the same version.
-          tmux=/opt/homebrew/bin/tmux
+          # Its own tmux server, so the default one (where `mini` attaches)
+          # keeps starting from mosh: macOS gives everything in a tmux server
+          # the privacy access of whatever started it, and this agent lacks
+          # the folder access granted to SSH sessions. Homebrew's tmux, since
+          # it must be the same version as the one you attach with.
+          tmux() { /opt/homebrew/bin/tmux -L intake "$@"; }
           # Already up (a rebuild reloads this agent): leave it alone.
-          if "$tmux" has-session -t =intake 2>/dev/null; then exit 0; fi
+          if tmux has-session -t =intake 2>/dev/null; then exit 0; fi
           # Right after boot the network may still be coming up, and Remote
           # Control stops retrying after 3 failed starts: wait for the API first.
           until /usr/bin/curl -s -o /dev/null --max-time 5 https://api.anthropic.com || ((SECONDS > 300)); do
             sleep 5
           done
           echo "$(date '+%F %T') starting intake (waited ''${SECONDS}s for the network)"
-          exec "$tmux" new-session -d -s intake -c "$HOME/code" \
+          tmux new-session -d -s intake -c "$HOME/code" \
             "$HOME/.local/bin/claude --remote-control prompt"
         '';
       };
