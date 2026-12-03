@@ -20,4 +20,55 @@
   # tailscale`). Rebuilds never upgrade brews, so update it by hand:
   #   brew upgrade tailscale && sudo brew services restart tailscale
   homebrew.brews = [ "tailscale" ];
+
+  # The Remote Control intake session, started at login so the Claude app can
+  # reach it after a reboot. Same as typing:
+  #   tmux new -d -s intake -c ~/code "claude --remote-control prompt"
+  # Login agents only run once someone is logged in, so this relies on
+  # automatic login, set outside nix because it needs the password:
+  #   sudo sysadminctl -autologin set -userName br0k3r -password -
+  # ~/code must also stay trusted in Claude Code, or the session waits at the
+  # trust prompt where nobody sees it.
+  home-manager.users.br0k3r = { config, pkgs, lib, ... }:
+    let
+      intake = pkgs.writeShellApplication {
+        name = "claude-intake";
+        text = ''
+          # Homebrew's tmux: `mini` attaches with it, and a tmux client and
+          # server must be the same version.
+          tmux=/opt/homebrew/bin/tmux
+          # Already up (a rebuild reloads this agent): leave it alone.
+          if "$tmux" has-session -t =intake 2>/dev/null; then exit 0; fi
+          # Right after boot the network may still be coming up, and Remote
+          # Control stops retrying after 3 failed starts: wait for the API first.
+          until /usr/bin/curl -s -o /dev/null --max-time 5 https://api.anthropic.com || ((SECONDS > 300)); do
+            sleep 5
+          done
+          echo "$(date '+%F %T') starting intake (waited ''${SECONDS}s for the network)"
+          exec "$tmux" new-session -d -s intake -c "$HOME/code" \
+            "$HOME/.local/bin/claude --remote-control prompt"
+        '';
+      };
+      log = "${config.home.homeDirectory}/Library/Logs/claude-intake.log";
+    in
+    {
+      launchd.agents.claude-intake = {
+        enable = true;
+        config = {
+          # Through a login shell, so the tmux server it starts, and every pane
+          # opened in it later, gets the same PATH as a terminal. LANG comes
+          # from the terminal (or mosh), not the shell files, so set it here.
+          ProgramArguments = [ "/bin/zsh" "-lc" "exec ${lib.getExe intake}" ];
+          EnvironmentVariables.LANG = "en_US.UTF-8";
+          RunAtLoad = true;
+          # tmux outlives this job: don't let launchd clean it up on exit.
+          AbandonProcessGroup = true;
+          # The tmux server and everything run in it inherit this job's class.
+          # Left unset, launchd throttles their CPU and disk.
+          ProcessType = "Interactive";
+          StandardOutPath = log;
+          StandardErrorPath = log;
+        };
+      };
+    };
 }
