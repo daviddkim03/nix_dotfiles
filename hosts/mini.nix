@@ -14,6 +14,13 @@
   # Remote Login (sshd), so `ssh mini` and `mosh mini` work from the laptop.
   services.openssh.enable = true;
 
+  # Claude Code run over ssh or mosh (the `mini` alias) can't read the login
+  # keychain, where the intake session below keeps its sign-in, so those
+  # sessions keep their own claude.ai login in ~/.claude/.credentials.json:
+  # run /login there once. Remote Control for every session is
+  # "remoteControlAtStartup": true in ~/.claude/settings.json, set by hand
+  # because Claude edits that file itself (/config).
+
   # Tailscale as the open-source tailscaled (Homebrew formula), not the app:
   # only tailscaled runs before login, so the mini rejoins the tailnet on its
   # own after a reboot. It runs as a root service (`sudo brew services start
