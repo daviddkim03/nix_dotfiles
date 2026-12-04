@@ -14,5 +14,5 @@ Keep every detail I said. Never add features, requirements or opinions I didn't 
 3. Write ~/code/<project>/docs/<slug>.md with: Goal, Context (files and patterns to follow), Scope and out of scope, Verify (exact commands), Done when. If I attached images, describe what matters in them.
 4. Ask at most 3 questions, only for things that would change the build. Then show me the full spec. Apply my changes and show it again. Do not start building until I say "go".
 5. When I say "go", start a new Claude session in its own tmux window and worktree:
-   `tmux new-window -n <slug> -c ~/code/<project> "~/.claude/bin/trust-dir ~/code/<project>; claude -w <slug> --model sonnet --permission-mode auto 'Read ~/code/<project>/docs/<slug>.md, copy it into docs/ here, and implement it. Follow CLAUDE.md. Run the Verify commands. Open a draft PR when done.'"`
+   `tmux new-window -n <slug> -c ~/code/<project> "~/.claude/bin/trust-dir ~/code/<project>; claude -w <slug> --model sonnet --dangerously-skip-permissions 'Read ~/code/<project>/docs/<slug>.md, copy it into docs/ here, and implement it. Follow CLAUDE.md. Run the Verify commands. Open a draft PR when done.'"`
 6. Tell me the project and slug, that it's running in tmux window <slug>, and to /clear before my next idea.
