@@ -55,7 +55,7 @@
           done
           echo "$(date '+%F %T') starting intake (waited ''${SECONDS}s for the network)"
           tmux new-session -d -s intake -c "$HOME/code" \
-            "$HOME/.local/bin/claude --remote-control prompt"
+            "$HOME/.local/bin/claude --dangerously-skip-permissions --remote-control prompt"
         '';
       };
       log = "${config.home.homeDirectory}/Library/Logs/claude-intake.log";
